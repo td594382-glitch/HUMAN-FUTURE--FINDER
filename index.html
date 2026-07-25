@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human Future Finder — Stop Doom-Scrolling. Start Building.</title>
+  <meta name="description" content="AI-powered career path finder. Turn your interests and skills into a 12-week battle plan with daily actions and income goals.">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06060a;
+      --card: #0e0e16;
+      --card2: #13131f;
+      --accent: #00e5ff;
+      --accent2: #ff6b35;
+      --accent3: #a855f7;
+      --text: #f0f0f5;
+      --text2: #8b8b9a;
+      --border: #1e1e2e;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .stars {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute; background: white; border-radius: 50%;
+      animation: twinkle var(--dur, 3s) infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.15; }
+      50% { opacity: 0.9; }
+    }
+    .container {
+      position: relative; z-index: 1;
+      max-width: 920px; margin: 0 auto; padding: 20px;
+    }
+    .header {
+      text-align: center; padding: 50px 20px 24px;
+    }
+    .header .badge {
+      display: inline-block;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.25);
+      color: var(--accent);
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      padding: 6px 16px; border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 12px;
+    }
+    .header p {
+      color: var(--text2); font-size: 1.05rem;
+      max-width: 520px; margin: 0 auto; line-height: 1.6;
+    }
+    .progress-bar {
+      display: flex; justify-content: center; gap: 10px;
+      margin: 28px 0 32px;
+    }
+    .progress-dot {
+      width: 36px; height: 6px; border-radius: 3px;
+      background: var(--border); transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .progress-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(0,229,255,0.35);
+    }
+    .progress-dot.done {
+      background: var(--success);
+      box-shadow: 0 0 12px rgba(34,197,94,0.3);
+    }
+    .step {
+      display: none; animation: fadeInUp 0.55s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    .step.active { display: block; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px;
+      margin-bottom: 20px;
+      transition: border-color 0.3s ease;
+    }
+    .card:hover { border-color: rgba(0,229,255,0.15); }
+    .card h2 {
+      font-size: 1.35rem; font-weight: 800;
+      margin-bottom: 6px; color: var(--text);
+    }
+    .card .subtitle {
+      color: var(--text2); font-size: 0.92rem;
+      margin-bottom: 24px; line-height: 1.55;
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .option-btn {
+      background: var(--card2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 20px 18px;
+      color: var(--text); cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+      text-align: left; font-size: 0.95rem;
+      position: relative; overflow: hidden;
+    }
+    .option-btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,229,255,0.06), rgba(168,85,247,0.04));
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .option-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(0,229,255,0.12);
+    }
+    .option-btn:hover::before { opacity: 1; }
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(0,229,255,0.07);
+      box-shadow: 0 0 24px rgba(0,229,255,0.12), inset 0 0 20px rgba(0,229,255,0.03);
+    }
+    .option-btn .icon {
+      font-size: 1.6rem; margin-bottom: 8px; display: block;
+      filter: grayscale(0.2); transition: filter 0.3s ease;
+    }
+    .option-btn:hover .icon, .option-btn.selected .icon { filter: grayscale(0); }
+    .option-btn .label { font-weight: 700; font-size: 0.98rem; }
+    .option-btn .desc {
+      font-size: 0.82rem; color: var(--text2);
+      margin-top: 5px; line-height: 1.4;
+    }
+    .option-btn .checkmark {
+      position: absolute; top: 14px; right: 14px;
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--border); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 0.75rem; opacity: 0; transition: all 0.25s ease;
+    }
+    .option-btn.selected .checkmark {
+      opacity: 1; border-color: var(--accent);
+      background: var(--accent); color: var(--bg);
+    }
+    .slider-container { margin: 28px 0 8px; }
+    .slider-label {
+      display: flex; justify-content: space-between;
+      margin-bottom: 10px; font-size: 0.92rem; font-weight: 500;
+    }
+    .slider-label span:last-child {
+      color: var(--accent); font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%; -webkit-appearance: none; height: 8px;
+      border-radius: 4px; background: var(--border); outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 26px; height: 26px;
+      border-radius: 50%; background: var(--accent);
+      cursor: pointer; box-shadow: 0 0 20px rgba(0,229,255,0.5);
+      border: 3px solid var(--bg); transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"]::-moz-range-thumb {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+      border: 3px solid var(--bg); box-shadow: 0 0 20px rgba(0,229,255,0.5);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      border: none; border-radius: 14px;
+      padding: 16px 40px; color: var(--bg);
+      font-size: 1.05rem; font-weight: 800;
+      cursor: pointer; transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      display: block; margin: 28px auto 0;
+      position: relative; overflow: hidden;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: translateX(-100%); transition: transform 0.5s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,229,255,0.3);
+    }
+    .btn-primary:hover::after { transform: translateX(100%); }
+    .btn-primary:disabled {
+      opacity: 0.45; cursor: not-allowed; transform: none;
+      box-shadow: none;
+    }
+    .btn-secondary {
+      background: transparent; border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 12px 28px;
+      color: var(--text2); font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: all 0.25s ease;
+      display: inline-block; margin-top: 12px;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(0,229,255,0.05);
+    }
+    .streak-bar {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 24px;
+      margin-bottom: 20px;
+    }
+    .streak-bar .fire {
+      font-size: 1.8rem; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    .streak-bar .streak-text { flex: 1; }
+    .streak-bar .streak-text strong { color: var(--accent2); }
+    .streak-bar .streak-count {
+      font-size: 1.8rem; font-weight: 900;
+      color: var(--accent2); min-width: 40px; text-align: right;
+    }
+    .result-hero {
+      text-align: center; padding: 20px 0 10px;
+    }
+    .result-hero .path-name {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1.2;
+    }
+    .result-hero .salary-tag {
+      display: inline-block;
+      background: rgba(34,197,94,0.1);
+      color: var(--success); border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 24px; padding: 8px 22px;
+      font-size: 0.95rem; font-weight: 700;
+      margin-top: 14px;
+    }
+    .result-hero .time-to-income {
+      color: var(--text2); font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    .tag {
+      display: inline-block; background: var(--card2);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 12px; font-size: 0.82rem;
+      color: var(--text2); margin: 3px;
+      transition: all 0.2s ease;
+    }
+    .tag.highlight {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(0,229,255,0.06);
+    }
+    .tag.money {
+      border-color: var(--success); color: var(--success);
+      background: rgba(34,197,94,0.06);
+    }
+    .timeline {
+      position: relative; padding-left: 34px;
+    }
+    .timeline::before {
+      content: ''; position: absolute;
+      left: 9px; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent3), var(--accent2));
+    }
+    .timeline-item {
+      position: relative; margin-bottom: 22px;
+      padding: 18px 20px;
+      background: var(--card2);
+      border-radius: 14px;
+      border-left: 3px solid var(--accent);
+      transition: all 0.25s ease;
+    }
+    .timeline-item:hover {
+      transform: translateX(4px);
+      border-left-color: var(--accent2);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .timeline-item::before {
+      content: ''; position: absolute;
+      left: -30px; top: 22px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      border: 3px solid var(--bg);
+    }
+    .timeline-item .week {
+      font-size: 0.72rem; color: var(--accent);
+      font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1.5px; margin-bottom: 6px;
+    }
+    .timeline-item h4 {
+      margin: 0 0 6px; font-size: 1.05rem; font-weight: 700;
+    }
+    .timeline-item p {
+      color: var(--text2); font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .timeline-item .deliverable {
+      margin-top: 10px; padding: 10px 14px;
+      background: rgba(0,229,255,0.04);
+      border: 1px dashed rgba(0,229,255,0.2);
+      border-radius: 10px; font-size: 0.85rem;
+      color: var(--accent); font-weight: 600;
+    }
+    .daily-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px; margin-top: 18px;
+    }
+    .action-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+      display: flex; align-items: flex-start; gap: 14px;
+      transition: all 0.2s ease;
+    }
+    .action-card:hover {
+      border-color: rgba(0,229,255,0.2);
+      transform: translateY(-2px);
+    }
+    .action-card .check {
+      width: 24px; height: 24px;
+      border: 2px solid var(--border); border-radius: 8px;
+      flex-shrink: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+      margin-top: 2px;
+    }
+    .action-card .check:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(0,229,255,0.2);
+    }
+    .action-card .check.done {
+      background: var(--success); border-color: var(--success);
+      box-shadow: 0 0 12px rgba(34,197,94,0.3);
+    }
+    .action-card .check.done::after {
+      content: '✓'; color: white;
+      font-size: 0.85rem; font-weight: 900;
+    }
+    .action-card .action-text { font-size: 0.93rem; line-height: 1.45; }
+    .action-card .action-text strong { color: var(--text); }
+    .action-card .action-text span {
+      color: var(--text2); font-size: 0.82rem;
+    }
+    .belief-breaker {
+      background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(0,229,255,0.04));
+      border: 1px solid rgba(168,85,247,0.25);
+      border-radius: 20px; padding: 32px;
+      margin-top: 24px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .belief-breaker::before {
+      content: ''; position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(168,85,247,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .belief-breaker h3 {
+      color: var(--accent3); font-size: 0.85rem;
+      font-weight: 800; text-transform: uppercase;
+      letter-spacing: 2px; margin-bottom: 14px;
+      position: relative;
+    }
+    .belief-breaker .future-self {
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      font-weight: 800; color: var(--text);
+      margin: 10px 0; line-height: 1.4;
+      position: relative;
+    }
+    .belief-breaker p {
+      color: var(--text2); font-size: 0.95rem;
+      line-height: 1.7; max-width: 600px;
+      margin: 12px auto 0; position: relative;
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 14px; margin-top: 18px;
+    }
+    .stat-box {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 12px; text-align: center;
+    }
+    .stat-box .stat-num {
+      font-size: 1.6rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-box .stat-label {
+      font-size: 0.78rem; color: var(--text2);
+      margin-top: 4px; text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .confetti {
+      position: fixed; pointer-events: none; z-index: 100;
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--card); border: 1px solid var(--accent);
+      color: var(--accent); padding: 14px 28px;
+      border-radius: 12px; font-weight: 700;
+      font-size: 0.95rem; z-index: 200;
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 8px 32px rgba(0,229,255,0.15);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .option-grid { grid-template-columns: 1fr; }
+      .daily-actions { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .card { padding: 22px; }
+      .header { padding: 30px 16px 16px; }
+      .timeline { padding-left: 26px; }
+      .timeline-item::before { left: -24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="container">
+    <div class="header">
+      <div class="badge">Career Path Engine v2.0</div>
+      <h1>Human Future Finder</h1>
+      <p>Stop doom-scrolling other people's lives. Turn your interests and skills into a 12-week battle plan with real income potential.</p>
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step active" id="step1">
+      <div class="card">
+        <h2>What lights you up?</h2>
+        <p class="subtitle">Pick 1–2 topics you genuinely enjoy — not what you think you "should" do. Your curiosity is the fuel.</p>
+        <div class="option-grid" id="interestsGrid">
+          <button class="option-btn" data-value="tech">
+            <span class="checkmark">✓</span>
+            <span class="icon">💻</span>
+            <span class="label">Tech & Coding</span>
+            <span class="desc">Building, automating, solving problems with software</span>
+          </button>
+          <button class="option-btn" data-value="design">
+            <span class="checkmark">✓</span>
+            <span class="icon">🎨</span>
+            <span class="label">Design & Creativity</span>
+            <span class="desc">Visuals, aesthetics, user experience, branding</span>
+          </button>
+          <button class="option-btn" data-value="writing">
+            <span class="checkmark">✓</span>
+            <span class="icon">✍️</span>
+            <span class="label">Writing & Content</span>
+            <span class="desc">Stories, copy, persuasion, teaching, storytelling</span>
+          </button>
+          <button class="option-btn" data-value="data">
+            <span class="checkmark">✓</span>
+            <span class="icon">📊</span>
+            <span class="label">Data & Analysis</span>
+            <span class="desc">Patterns, research, insights, numbers that tell stories</span>
+          </button>
+          <button class="option-btn" data-value="people">
+            <span class="checkmark">✓</span>
+            <span class="icon">🤝</span>
+            <span class="label">People & Communication</span>
+            <span class="desc">Sales, coaching, community, support, connection</span>
+          </button>
+          <button class="option-btn" data-value="business">
+            <span class="checkmark">✓</span>
+            <span class="icon">📈</span>
+            <span class="label">Business & Strategy</span>
+            <span class="desc">Growth, operations, entrepreneurship, systems thinking</span>
+          </button>
+        </div>
+      </div>
+      <button class="btn-primary" id="btn1" onclick="goToStep(2)">Continue →</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step2">
+      <div class="card">
+        <h2>What can you already do?</h2>
+        <p class="subtitle">Be honest. Even "basic" skills count — we'll level them up. Pick up to 3.</p>
+        <div class="option-grid" id="skillsGrid">
+          <button class="option-btn" data-value="communication">
+            <span class="checkmark">✓</span>
+            <span class="icon">🗣️</span>
+            <span class="label">Communication</span>
+            <span class="desc">Talking, writing, presenting clearly and persuasively</span>
+          </button>
+          <button class="option-btn" data-value="organization">
+            <span class="checkmark">✓</span>
+            <span class="icon">📋</span>
+            <span class="label">Organization</span>
+            <span class="desc">Planning, managing tasks, building systems, staying on track</span>
+          </button>
+          <button class="option-btn" data-value="creativity">
+            <span class="checkmark">✓</span>
+            <span class="icon">💡</span>
+            <span class="label">Creative Thinking</span>
+            <span class="desc">Ideas, visuals, unconventional problem-solving</span>
+          </button>
+          <button class="optio
